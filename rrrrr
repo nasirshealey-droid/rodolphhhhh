@@ -1,0 +1,226 @@
+--// Roudolph Hub V16 FINAL
+
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local HttpService = game:GetService("HttpService")
+local Lighting = game:GetService("Lighting")
+
+--========================
+-- REMOVE BLUR
+--========================
+for _,v in pairs(Lighting:GetChildren()) do
+    if v:IsA("BlurEffect") then
+        v:Destroy()
+    end
+end
+
+--========================
+-- 🔐 KEY SYSTEM
+--========================
+local Key = "67"
+local Unlocked = false
+
+local KeyGui = Instance.new("ScreenGui", game.CoreGui)
+
+local Frame = Instance.new("Frame", KeyGui)
+Frame.Size = UDim2.new(0,300,0,180)
+Frame.Position = UDim2.new(0.5,-150,0.5,-90)
+Frame.BackgroundColor3 = Color3.fromRGB(20,20,20)
+Frame.BackgroundTransparency = 0.1
+
+Instance.new("UICorner", Frame)
+
+local Title = Instance.new("TextLabel", Frame)
+Title.Size = UDim2.new(1,0,0,40)
+Title.Text = "Roudolph Hub Key"
+Title.TextScaled = true
+Title.BackgroundTransparency = 1
+Title.TextColor3 = Color3.fromRGB(0,170,255)
+
+local Box = Instance.new("TextBox", Frame)
+Box.Size = UDim2.new(0.8,0,0,40)
+Box.Position = UDim2.new(0.1,0,0.35,0)
+Box.PlaceholderText = "Enter Key..."
+Box.TextScaled = true
+Box.BackgroundColor3 = Color3.fromRGB(40,40,40)
+Box.TextColor3 = Color3.new(1,1,1)
+
+Instance.new("UICorner", Box)
+
+local Status = Instance.new("TextLabel", Frame)
+Status.Size = UDim2.new(1,0,0,30)
+Status.Position = UDim2.new(0,0,0.65,0)
+Status.BackgroundTransparency = 1
+Status.TextScaled = true
+
+local Btn = Instance.new("TextButton", Frame)
+Btn.Size = UDim2.new(0.5,0,0,35)
+Btn.Position = UDim2.new(0.25,0,0.8,0)
+Btn.Text = "Unlock"
+Btn.TextScaled = true
+Btn.BackgroundColor3 = Color3.fromRGB(0,170,255)
+
+Instance.new("UICorner", Btn)
+
+Btn.MouseButton1Click:Connect(function()
+    if Box.Text == Key then
+        Unlocked = true
+        Status.Text = "Access Granted"
+        Status.TextColor3 = Color3.fromRGB(0,255,100)
+
+        TweenService:Create(Frame, TweenInfo.new(0.4), {
+            Size = UDim2.new(0,0,0,0),
+            BackgroundTransparency = 1
+        }):Play()
+
+        task.wait(0.4)
+        KeyGui:Destroy()
+    else
+        Status.Text = "Invalid Key"
+        Status.TextColor3 = Color3.fromRGB(255,60,60)
+    end
+end)
+
+repeat task.wait() until Unlocked
+
+--========================
+-- SETTINGS
+--========================
+local Settings = {
+    Theme = "Blue",
+    RGB = false
+}
+
+--========================
+-- THEMES
+--========================
+local Themes = {
+    Blue = {
+        Main = Color3.fromRGB(0,170,255),
+        Dark = Color3.fromRGB(20,20,20),
+        Text = Color3.new(1,1,1)
+    },
+    Purple = {
+        Main = Color3.fromRGB(170,0,255),
+        Dark = Color3.fromRGB(25,20,30),
+        Text = Color3.new(1,1,1)
+    }
+}
+
+--========================
+-- UI
+--========================
+local ScreenGui = Instance.new("ScreenGui", game.CoreGui)
+
+local MainFrame = Instance.new("Frame", ScreenGui)
+MainFrame.Size = UDim2.new(0,0,0,0)
+MainFrame.Position = UDim2.new(0.5,-210,0.5,-130)
+MainFrame.BackgroundTransparency = 0.1
+
+Instance.new("UICorner", MainFrame)
+
+TweenService:Create(MainFrame, TweenInfo.new(0.4, Enum.EasingStyle.Back), {
+    Size = UDim2.new(0,420,0,260)
+}):Play()
+
+-- TITLE
+local Title = Instance.new("TextLabel", MainFrame)
+Title.Size = UDim2.new(1,0,0,40)
+Title.Text = "Roudolph Hub"
+Title.BackgroundTransparency = 1
+Title.TextScaled = true
+
+-- BUTTON
+local LoadBtn = Instance.new("TextButton", MainFrame)
+LoadBtn.Size = UDim2.new(0.6,0,0,50)
+LoadBtn.Position = UDim2.new(0.2,0,0.4,0)
+LoadBtn.Text = "Execute"
+LoadBtn.TextScaled = true
+
+Instance.new("UICorner", LoadBtn)
+
+local Glow = Instance.new("UIStroke", LoadBtn)
+Glow.Thickness = 2
+
+-- hover
+LoadBtn.MouseEnter:Connect(function()
+    TweenService:Create(LoadBtn, TweenInfo.new(0.15), {
+        Size = UDim2.new(0.62,0,0,52)
+    }):Play()
+end)
+
+LoadBtn.MouseLeave:Connect(function()
+    TweenService:Create(LoadBtn, TweenInfo.new(0.15), {
+        Size = UDim2.new(0.6,0,0,50)
+    }):Play()
+end)
+
+--========================
+-- THEME
+--========================
+local function ApplyTheme()
+    local theme = Themes[Settings.Theme]
+    MainFrame.BackgroundColor3 = theme.Dark
+    LoadBtn.BackgroundColor3 = theme.Main
+    Title.TextColor3 = theme.Text
+end
+
+ApplyTheme()
+
+--========================
+-- RGB
+--========================
+local RGB = false
+
+local function StartRGB()
+    if RGB then return end
+    RGB = true
+
+    task.spawn(function()
+        while RGB do
+            local color = Color3.fromHSV((tick()*0.2)%1,1,1)
+            LoadBtn.BackgroundColor3 = color
+            Glow.Color = color
+            Title.TextColor3 = color
+            task.wait(0.03)
+        end
+    end)
+end
+
+local function StopRGB()
+    RGB = false
+    ApplyTheme()
+end
+
+if Settings.RGB then StartRGB() end
+
+--========================
+-- EXECUTE (WITH NAME FIX)
+--========================
+LoadBtn.MouseButton1Click:Connect(function()
+    LoadBtn.Text = "Launching..."
+    task.wait(0.4)
+
+    ScreenGui:Destroy()
+
+    local src = game:HttpGet("https://basedbin.fly.dev/yjMLrY", true)
+
+    -- 🔁 NAME FIX
+    src = src:gsub("Roxy Hub", "Roudolph Hub")
+    src = src:gsub("ROXY HUB", "ROUDOLPH HUB")
+    src = src:gsub("roxy hub", "roudolph hub")
+    src = src:gsub("Roxy", "Roudolph")
+
+    loadstring(src)()
+end)
+
+--========================
+-- 🔒 BRAND LOCK (EXTRA)
+--========================
+game.CoreGui.DescendantAdded:Connect(function(v)
+    if v:IsA("TextLabel") or v:IsA("TextButton") then
+        if string.find(string.lower(v.Text), "roxy") then
+            v.Text = "Roudolph Hub"
+        end
+    end
+end)
